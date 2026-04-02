@@ -1,55 +1,674 @@
-DPA Title Analysis Template
-Property Aid Partners / Texas Preserve Holdings LLC
-A fill-in-the-blank system for organizing heirship deals before they hit your attorney's desk.
-BUILT WITH AI — PROPERTY AID PARTNERS
-Template v1.0 — April 2026
-How to Use This
-Overview
-Family Tree 1
-Family Tree 2
-Title Chain
-Documents
-Action Items
-Stop Sending Your Attorney a Messy Email
-This template organizes your entire heirship deal — family trees, chain of title, documents, and action items — into one file. Fill in the yellow blanks, send the file, done.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DPA Title Analysis Template — Property Aid Partners</title>
+<meta name="description" content="A fill-in-the-blank system for organizing heirship deals before they hit your attorney's desk.">
+<meta property="og:title" content="DPA Title Analysis Template">
+<meta property="og:description" content="Organize your heirship deal — family trees, chain of title, documents, and action items — in one file.">
+<meta property="og:type" content="website">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f5f6fa; color: #2d3436; line-height: 1.6; }
 
-1
-Save a Copy & Fill in the Overview
-Right-click this page and hit "Save As" to save your own copy. Rename it with the property address (e.g. 1234_Main_St_Title_Analysis.html). Then open it in your browser and start with the Overview tab.
+  .header { background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%); color: white; padding: 32px 40px; }
+  .header h1 { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+  .header .subtitle { font-size: 14px; opacity: 0.85; }
+  .header .meta { margin-top: 12px; font-size: 13px; opacity: 0.7; }
+  .header .badge { display: inline-block; margin-top: 10px; padding: 4px 14px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
 
-Every yellow highlighted field like [THIS] is a blank for you to fill in. Open the file in any text editor (Notepad, VS Code, even Word) and replace the bracketed text with your deal info.
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
 
-Pro tip: Use Ctrl+F (or Cmd+F on Mac) and search for [ to jump between every blank in the file. That way you don't miss any.
-2
-Map the Family & Title Chain
-Work through the next tabs in order:
+  .tabs { display: flex; gap: 4px; margin-bottom: 0; background: #e2e8f0; border-radius: 8px 8px 0 0; padding: 4px 4px 0; flex-wrap: wrap; }
+  .tab { padding: 12px 24px; cursor: pointer; border: none; background: transparent; font-size: 14px; font-weight: 600; color: #64748b; border-radius: 8px 8px 0 0; transition: all 0.2s; }
+  .tab:hover { color: #1e3a5f; background: rgba(255,255,255,0.5); }
+  .tab.active { background: white; color: #1e3a5f; box-shadow: 0 -2px 4px rgba(0,0,0,0.05); }
+  .tab.guide-tab { color: #16a34a; }
+  .tab.guide-tab.active { color: #16a34a; border-top: 3px solid #16a34a; }
 
-Family Tree 1 Family Tree 2 — Map each family branch. Replace the placeholder names, dates, and statuses. Color coding is built in: gold border = seller, green = living, gray = deceased, blue = interest holder, purple = executor.
+  .tab-content { display: none; background: white; border-radius: 0 0 8px 8px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .tab-content.active { display: block; }
 
-Title Chain — List every deed, probate event, and title gap in chronological order. Copy and paste the "chain-step" blocks to add more entries. Use the red exclamation icon row for any gap or issue the title company flagged.
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px; margin-bottom: 20px; }
+  .card h3 { font-size: 16px; font-weight: 700; color: #1e3a5f; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
 
-Documents — Link or list every recorded instrument, court filing, and missing document. If you have a Google Drive folder for the deal, drop the link at the top.
+  .svg-tree-wrap { overflow-x: auto; }
+  .svg-tree-wrap svg { max-width: 100%; height: auto; }
 
-Pro tip: You don't need to know HTML. Just find the text between the brackets, delete the brackets and placeholder, and type your info. The formatting handles itself.
-3
-Set Action Items & Send It
-Go to the Action Items tab. Fill in the curative steps your attorney needs to address — what needs to happen, who signs what, and the deed strategy summary.
+  .chain-step { display: flex; align-items: flex-start; gap: 16px; padding: 16px 0; border-bottom: 1px solid #f1f5f9; }
+  .chain-step:last-child { border-bottom: none; }
+  .chain-year { font-size: 13px; font-weight: 700; color: #1e3a5f; min-width: 80px; padding-top: 2px; }
+  .chain-detail { flex: 1; }
+  .chain-detail .event { font-weight: 600; font-size: 14px; color: #1e293b; }
+  .chain-detail .desc { font-size: 13px; color: #64748b; margin-top: 4px; }
+  .chain-detail .ref { font-size: 11px; color: #94a3b8; margin-top: 4px; font-style: italic; }
+  .chain-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .chain-icon.deed { background: #dbeafe; }
+  .chain-icon.trust { background: #fef3c7; }
+  .chain-icon.foreclosure { background: #fee2e2; }
+  .chain-icon.probate { background: #f3e8ff; }
+  .chain-icon.settlement { background: #dcfce7; }
+  .chain-icon.gap { background: #fee2e2; }
 
-When you're done, you have two options:
+  .action-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; margin-bottom: 10px; }
+  .action-item.critical { background: #fef2f2; border-color: #fca5a5; }
+  .action-num { font-weight: 800; font-size: 18px; color: #d97706; min-width: 28px; }
+  .action-item.critical .action-num { color: #dc2626; }
+  .action-detail h4 { font-size: 14px; font-weight: 700; color: #1e293b; }
+  .action-detail p { font-size: 13px; color: #64748b; margin-top: 4px; }
 
-Option A: Email the .html file directly to your attorney. They open it in any browser — no software needed.
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th { background: #f1f5f9; text-align: left; padding: 10px 14px; font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+  td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+  tr:hover td { background: #f8fafc; }
 
-Option B: Upload it to your Google Drive deal folder and share the link.
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 20px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #64748b; }
+  .legend-swatch { width: 24px; height: 16px; border-radius: 4px; border: 2px solid; }
+  .legend-swatch.l-seller { border-color: #f59e0b; background: #fef3c7; }
+  .legend-swatch.l-living { border-color: #22c55e; background: #dcfce7; }
+  .legend-swatch.l-deceased { border-color: #94a3b8; background: #f1f5f9; }
+  .legend-swatch.l-interest { border-color: #3b82f6; background: #dbeafe; }
+  .legend-swatch.l-unknown { border-color: #cbd5e1; background: #fafafa; border-style: dashed; }
+  .legend-swatch.l-executor { border-color: #7c3aed; background: #f3e8ff; }
 
-Pro tip: The file also prints cleanly. Hit Ctrl+P to print or save as PDF if your attorney prefers paper.
-What Each Tab Does
-Tab	What Goes Here	Why It Matters
-Overview	Deal story, what title flagged, seller info, questions for attorney	Your attorney opens this first and immediately knows what the deal is
-Family Tree 1 & 2	Visual maps of each family branch with heir statuses	Shows who's alive, who's deceased, who holds interest — no guessing
-Title Chain	Every deed, probate event, and gap in chronological order	Your attorney can trace ownership without digging through county records
-Documents	Links to every recorded instrument + list of what's missing	Everything in one place — no hunting through email threads
-Action Items	Prioritized curative steps, deed strategy, key contacts	Clear next steps so nothing falls through the cracks
-Want to Fill This Even Faster?
-This template was built with AI, and you can use AI to fill it out too. Paste the blank template into Claude, ChatGPT, or your AI tool of choice along with your title commitment and research notes. Ask it to fill in the blanks and hand you back the completed HTML. What used to take an hour takes 10 minutes.
+  .note-box { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0; font-size: 13px; color: #1e40af; }
+  .warn-box { background: #fef2f2; border-left: 4px solid #ef4444; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0; font-size: 13px; color: #991b1b; }
 
-Questions? DM @alanhquintero on Instagram.
+  .doc-ref { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px; margin: 8px 0; font-size: 12px; }
+  .doc-ref .doc-label { font-weight: 700; color: #475569; }
+  .doc-ref .doc-info { color: #64748b; }
+
+  .doc-link { display: inline-block; margin-top: 6px; padding: 4px 12px; background: #1e3a5f; color: white; border-radius: 4px; font-size: 11px; font-weight: 600; text-decoration: none; transition: background 0.2s; }
+  .doc-link:hover { background: #2c5282; }
+  .doc-link.missing { background: #94a3b8; cursor: not-allowed; }
+  .doc-link[href="#"] { background: #d97706; animation: pulse-link 2s infinite; }
+  @keyframes pulse-link { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+  svg text { font-family: 'Segoe UI', system-ui, sans-serif; }
+
+  .fill { background: #fef9c3; border-bottom: 2px dashed #d97706; padding: 0 4px; font-style: italic; color: #92400e; }
+
+  /* Guide-specific styles */
+  .step-block { display: flex; gap: 20px; margin-bottom: 28px; align-items: flex-start; }
+  .step-number { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%); color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; flex-shrink: 0; }
+  .step-content { flex: 1; }
+  .step-content h4 { font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 6px; }
+  .step-content p { font-size: 14px; color: #475569; line-height: 1.7; }
+  .tab-preview { display: inline-block; padding: 3px 10px; background: #e2e8f0; border-radius: 4px; font-size: 12px; font-weight: 600; color: #1e3a5f; margin: 2px 2px; }
+  .pro-tip { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px 20px; margin-top: 10px; font-size: 13px; color: #166534; }
+  .pro-tip strong { color: #15803d; }
+  .guide-hero { text-align: center; padding: 20px 0 30px; border-bottom: 2px solid #e2e8f0; margin-bottom: 32px; }
+  .guide-hero h2 { font-size: 24px; color: #1e3a5f; margin-bottom: 8px; }
+  .guide-hero p { font-size: 15px; color: #64748b; max-width: 640px; margin: 0 auto; }
+
+  @media print {
+    .tabs { display: none; }
+    .tab-content { display: block !important; page-break-inside: avoid; margin-bottom: 32px; }
+    .header { background: #1e3a5f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>DPA Title Analysis Template</h1>
+  <div class="subtitle">Property Aid Partners / Texas Preserve Holdings LLC</div>
+  <div class="meta">
+    A fill-in-the-blank system for organizing heirship deals before they hit your attorney's desk.
+  </div>
+  <div class="badge">BUILT WITH AI — PROPERTY AID PARTNERS</div>
+  <div style="margin-top:6px; font-size:11px; opacity:0.5;">Template v1.0 — April 2026</div>
+</div>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab guide-tab active" onclick="openTab(event,'guide')">How to Use This</button>
+    <button class="tab" onclick="openTab(event,'overview')">Overview</button>
+    <button class="tab" onclick="openTab(event,'family-tree-1')">Family Tree 1</button>
+    <button class="tab" onclick="openTab(event,'family-tree-2')">Family Tree 2</button>
+    <button class="tab" onclick="openTab(event,'title-chain')">Title Chain</button>
+    <button class="tab" onclick="openTab(event,'documents')">Documents</button>
+    <button class="tab" onclick="openTab(event,'actions')">Action Items</button>
+  </div>
+
+  <!-- ==================== HOW TO USE THIS ==================== -->
+  <div id="guide" class="tab-content active">
+
+    <div class="guide-hero">
+      <h2>Stop Sending Your Attorney a Messy Email</h2>
+      <p>This template organizes your entire heirship deal — family trees, chain of title, documents, and action items — into one file. Fill in the yellow blanks, send the file, done.</p>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step-block">
+      <div class="step-number">1</div>
+      <div class="step-content">
+        <h4>Save a Copy &amp; Fill in the Overview</h4>
+        <p>Right-click this page and hit <strong>"Save As"</strong> to save your own copy. Rename it with the property address (e.g. <em>1234_Main_St_Title_Analysis.html</em>). Then open it in your browser and start with the <span class="tab-preview">Overview</span> tab.</p>
+        <p style="margin-top: 8px;">Every yellow highlighted field like <span class="fill">[THIS]</span> is a blank for you to fill in. Open the file in any text editor (Notepad, VS Code, even Word) and replace the bracketed text with your deal info.</p>
+        <div class="pro-tip">
+          <strong>Pro tip:</strong> Use Ctrl+F (or Cmd+F on Mac) and search for <strong>[</strong> to jump between every blank in the file. That way you don't miss any.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-block">
+      <div class="step-number">2</div>
+      <div class="step-content">
+        <h4>Map the Family &amp; Title Chain</h4>
+        <p>Work through the next tabs in order:</p>
+        <p style="margin-top: 8px;">
+          <span class="tab-preview">Family Tree 1</span> <span class="tab-preview">Family Tree 2</span> — Map each family branch. Replace the placeholder names, dates, and statuses. Color coding is built in: gold border = seller, green = living, gray = deceased, blue = interest holder, purple = executor.
+        </p>
+        <p style="margin-top: 8px;">
+          <span class="tab-preview">Title Chain</span> — List every deed, probate event, and title gap in chronological order. Copy and paste the "chain-step" blocks to add more entries. Use the red exclamation icon row for any gap or issue the title company flagged.
+        </p>
+        <p style="margin-top: 8px;">
+          <span class="tab-preview">Documents</span> — Link or list every recorded instrument, court filing, and missing document. If you have a Google Drive folder for the deal, drop the link at the top.
+        </p>
+        <div class="pro-tip">
+          <strong>Pro tip:</strong> You don't need to know HTML. Just find the text between the brackets, delete the brackets and placeholder, and type your info. The formatting handles itself.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step-block">
+      <div class="step-number">3</div>
+      <div class="step-content">
+        <h4>Set Action Items &amp; Send It</h4>
+        <p>Go to the <span class="tab-preview">Action Items</span> tab. Fill in the curative steps your attorney needs to address — what needs to happen, who signs what, and the deed strategy summary.</p>
+        <p style="margin-top: 8px;">When you're done, you have two options:</p>
+        <p style="margin-top: 8px;"><strong>Option A:</strong> Email the .html file directly to your attorney. They open it in any browser — no software needed.</p>
+        <p style="margin-top: 8px;"><strong>Option B:</strong> Upload it to your Google Drive deal folder and share the link.</p>
+        <div class="pro-tip">
+          <strong>Pro tip:</strong> The file also prints cleanly. Hit Ctrl+P to print or save as PDF if your attorney prefers paper.
+        </div>
+      </div>
+    </div>
+
+    <!-- WHAT EACH TAB DOES -->
+    <div class="card" style="margin-top: 12px;">
+      <h3>What Each Tab Does</h3>
+      <table>
+        <thead>
+          <tr><th>Tab</th><th>What Goes Here</th><th>Why It Matters</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Overview</strong></td><td>Deal story, what title flagged, seller info, questions for attorney</td><td>Your attorney opens this first and immediately knows what the deal is</td></tr>
+          <tr><td><strong>Family Tree 1 &amp; 2</strong></td><td>Visual maps of each family branch with heir statuses</td><td>Shows who's alive, who's deceased, who holds interest — no guessing</td></tr>
+          <tr><td><strong>Title Chain</strong></td><td>Every deed, probate event, and gap in chronological order</td><td>Your attorney can trace ownership without digging through county records</td></tr>
+          <tr><td><strong>Documents</strong></td><td>Links to every recorded instrument + list of what's missing</td><td>Everything in one place — no hunting through email threads</td></tr>
+          <tr><td><strong>Action Items</strong></td><td>Prioritized curative steps, deed strategy, key contacts</td><td>Clear next steps so nothing falls through the cracks</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- AI NOTE -->
+    <div class="card">
+      <h3>Want to Fill This Even Faster?</h3>
+      <p style="font-size: 14px; line-height: 1.7; margin-bottom: 12px;">
+        This template was built with AI, and you can use AI to fill it out too. Paste the blank template into Claude, ChatGPT, or your AI tool of choice along with your title commitment and research notes. Ask it to fill in the blanks and hand you back the completed HTML. What used to take an hour takes 10 minutes.
+      </p>
+      <p style="font-size: 13px; color: #64748b;">
+        Questions? DM <strong>@alanhquintero</strong> on Instagram.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== OVERVIEW ==================== -->
+  <div id="overview" class="tab-content">
+    <div class="card">
+      <h3>How We Got Here</h3>
+      <p style="font-size:14px; margin-bottom:16px; line-height:1.7;">
+        We reached out to <strong><span class="fill">[SELLER NAME]</span></strong> about the property at <strong><span class="fill">[PROPERTY ADDRESS]</span></strong>. <span class="fill">[Brief story — how did seller acquire the property? Inherited? Purchase? How many heirs? Do they want to sell?]</span>
+      </p>
+      <p style="font-size:14px; margin-bottom:16px; line-height:1.7;">
+        We opened title with <strong><span class="fill">[TITLE COMPANY NAME]</span></strong>. The title commitment came back flagging <span class="fill">[describe the main title issue(s) — gap in chain, missing deed, heirship issue, etc.]</span>
+      </p>
+      <p style="font-size:14px; margin-bottom:16px; line-height:1.7;">
+        <span class="fill">[Any secondary chain or additional parties involved — other interest holders, co-owners, etc.]</span>
+      </p>
+      <p style="font-size:14px; line-height:1.7;">
+        <strong>We want <span class="fill">[ATTORNEY NAME]</span>'s guidance on what steps we need to take to purchase this property — possibly outside of title — and what documents we need to make it happen.</strong>
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>What Title Told Us</h3>
+      <p style="font-size:14px; margin-bottom:12px; line-height:1.7;">The title commitment (<span class="fill">[TITLE CO]</span>, File No. <span class="fill">[FILE #]</span>) came back with these issues:</p>
+
+      <div style="background:#fff7ed; border-left:4px solid #f59e0b; padding:16px; border-radius:4px; margin-bottom:12px;">
+        <p style="font-size:14px; margin-bottom:0;"><strong>1. <span class="fill">[TITLE ISSUE #1 — describe clearly]</span></strong></p>
+      </div>
+
+      <div style="background:#fff7ed; border-left:4px solid #f59e0b; padding:16px; border-radius:4px; margin-bottom:12px;">
+        <p style="font-size:14px; margin-bottom:0;"><strong>2. <span class="fill">[TITLE ISSUE #2 — describe clearly]</span></strong></p>
+      </div>
+
+      <p style="font-size:13px; color:#64748b; margin-top:8px;">
+        <strong>Record title currently vested in (per Schedule A):</strong> <span class="fill">[LIST ALL PARTIES ON TITLE]</span>
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>The Sellers</h3>
+      <p style="font-size:14px; margin-bottom:12px; line-height:1.7;">
+        <span class="fill">[Describe the seller situation — who died, when, was there a will, probate status, how was property distributed]</span>
+      </p>
+      <table>
+        <thead>
+          <tr><th>Party</th><th>Relationship</th><th>Interest</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong><span class="fill">[NAME]</span></strong></td><td><span class="fill">[RELATION]</span></td><td><span class="fill">[%]</span></td><td><span class="fill">[NOTES]</span></td></tr>
+          <tr><td><strong><span class="fill">[NAME]</span></strong></td><td><span class="fill">[RELATION]</span></td><td><span class="fill">[%]</span></td><td><span class="fill">[NOTES]</span></td></tr>
+          <tr><td><strong><span class="fill">[NAME]</span></strong></td><td><span class="fill">[RELATION]</span></td><td><span class="fill">[%]</span></td><td><span class="fill">[NOTES]</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>What We Need From <span class="fill">[ATTORNEY]</span></h3>
+      <div style="font-size:14px; line-height:1.8;">
+        <p><strong>1.</strong> <span class="fill">[QUESTION #1 — what curative docs needed?]</span></p>
+        <p><strong>2.</strong> <span class="fill">[QUESTION #2 — what do heirs need to sign?]</span></p>
+        <p><strong>3.</strong> <span class="fill">[QUESTION #3 — can we close outside of title?]</span></p>
+      </div>
+      <p style="font-size:13px; color:#64748b; margin-top:12px;">All source documents are linked throughout this file and available in the <a href="#" target="_blank" style="color:#1e3a5f; font-weight:600;"><span class="fill">[GOOGLE DRIVE FOLDER LINK]</span></a>.</p>
+    </div>
+
+    <div class="card">
+      <h3>Legend</h3>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch l-seller"></div> Seller / Deal Contact</div>
+        <div class="legend-item"><div class="legend-swatch l-living"></div> Living</div>
+        <div class="legend-item"><div class="legend-swatch l-deceased"></div> Deceased</div>
+        <div class="legend-item"><div class="legend-swatch l-interest"></div> Interest Holder</div>
+        <div class="legend-item"><div class="legend-swatch l-executor"></div> Administrator / Executor</div>
+        <div class="legend-item"><div class="legend-swatch l-unknown"></div> Unknown / TBD</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FAMILY TREE 1 ==================== -->
+  <div id="family-tree-1" class="tab-content">
+    <div class="card">
+      <h3><span class="fill">[FAMILY 1 NAME]</span> Family Tree</h3>
+      <p style="font-size:13px; color:#64748b; margin-bottom:16px;"><span class="fill">[Brief description of this family — original owners, key dates, how many children/branches, why they matter to the title chain]</span></p>
+    </div>
+
+    <div class="svg-tree-wrap">
+      <svg width="1100" height="520" viewBox="0 0 1100 520" xmlns="http://www.w3.org/2000/svg">
+        <!-- ===== GENERATION 1: PARENTS ===== -->
+        <rect x="390" y="20" width="160" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <text x="470" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">[PARENT 1 NAME]</text>
+        <text x="470" y="53" text-anchor="middle" font-size="10" fill="#94a3b8">b. [DATE] ([PLACE])</text>
+        <text x="470" y="64" text-anchor="middle" font-size="10" fill="#94a3b8">d. [DATE] ([PLACE])</text>
+
+        <line x1="550" y1="50" x2="580" y2="50" stroke="#e11d48" stroke-width="2"/>
+        <text x="565" y="44" text-anchor="middle" font-size="11" fill="#e11d48">m.</text>
+
+        <rect x="580" y="20" width="160" height="65" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <text x="660" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">[PARENT 2 NAME]</text>
+        <text x="660" y="53" text-anchor="middle" font-size="10" fill="#94a3b8">b. [DATE] ([PLACE])</text>
+        <text x="660" y="64" text-anchor="middle" font-size="10" fill="#94a3b8">d. [DATE] ([PLACE])</text>
+
+        <line x1="565" y1="85" x2="565" y2="110" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="140" y1="110" x2="990" y2="110" stroke="#94a3b8" stroke-width="2"/>
+
+        <line x1="140" y1="110" x2="140" y2="140" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="370" y1="110" x2="370" y2="140" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="565" y1="110" x2="565" y2="140" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="760" y1="110" x2="760" y2="140" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="990" y1="110" x2="990" y2="140" stroke="#94a3b8" stroke-width="2"/>
+
+        <!-- ===== CHILD 1 ===== -->
+        <rect x="55" y="140" width="170" height="70" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <text x="140" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">[CHILD 1 NAME]</text>
+        <text x="140" y="176" text-anchor="middle" font-size="10" fill="#94a3b8">[STATUS / DATES]</text>
+        <rect x="92" y="184" width="96" height="16" rx="8" fill="#f1f5f9"/>
+        <text x="140" y="195" text-anchor="middle" font-size="9" font-weight="700" fill="#94a3b8">[STATUS]</text>
+
+        <!-- ===== CHILD 2 ===== -->
+        <rect x="285" y="140" width="170" height="70" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <text x="370" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">[CHILD 2 NAME]</text>
+        <text x="370" y="176" text-anchor="middle" font-size="10" fill="#94a3b8">[STATUS / DATES]</text>
+        <rect x="322" y="184" width="96" height="16" rx="8" fill="#f1f5f9"/>
+        <text x="370" y="195" text-anchor="middle" font-size="9" font-weight="700" fill="#94a3b8">[STATUS]</text>
+
+        <!-- ===== CHILD 3 ===== -->
+        <rect x="480" y="140" width="170" height="70" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <text x="565" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">[CHILD 3 NAME]</text>
+        <text x="565" y="176" text-anchor="middle" font-size="10" fill="#94a3b8">[STATUS / DATES]</text>
+        <rect x="517" y="184" width="96" height="16" rx="8" fill="#f1f5f9"/>
+        <text x="565" y="195" text-anchor="middle" font-size="9" font-weight="700" fill="#94a3b8">[STATUS]</text>
+
+        <!-- ===== CHILD 4 ===== -->
+        <rect x="675" y="140" width="170" height="70" rx="8" fill="#fff" stroke="#22c55e" stroke-width="2"/>
+        <text x="760" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">[CHILD 4 NAME]</text>
+        <text x="760" y="176" text-anchor="middle" font-size="10" fill="#64748b">[STATUS / DATES]</text>
+        <rect x="712" y="184" width="96" height="16" rx="8" fill="#dcfce7"/>
+        <text x="760" y="195" text-anchor="middle" font-size="9" font-weight="700" fill="#16a34a">LIVING</text>
+
+        <!-- ===== CHILD 5 ===== -->
+        <rect x="905" y="140" width="170" height="70" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <text x="990" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">[CHILD 5 NAME]</text>
+        <text x="990" y="176" text-anchor="middle" font-size="10" fill="#94a3b8">[STATUS / DATES]</text>
+        <rect x="942" y="184" width="96" height="16" rx="8" fill="#f1f5f9"/>
+        <text x="990" y="195" text-anchor="middle" font-size="9" font-weight="700" fill="#94a3b8">[STATUS]</text>
+
+        <!-- ===== GRANDCHILDREN ===== -->
+        <line x1="140" y1="210" x2="140" y2="260" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="55" y="260" width="170" height="55" rx="8" fill="#fff" stroke="#3b82f6" stroke-width="2"/>
+        <text x="140" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">[GRANDCHILD NAME]</text>
+        <text x="140" y="296" text-anchor="middle" font-size="10" fill="#64748b">[Relationship]</text>
+        <rect x="90" y="300" width="100" height="14" rx="7" fill="#dbeafe"/>
+        <text x="140" y="310" text-anchor="middle" font-size="9" font-weight="700" fill="#2563eb">INTEREST HOLDER</text>
+
+        <!-- ===== SUMMARY BOX ===== -->
+        <rect x="150" y="380" width="800" height="100" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+        <text x="550" y="405" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">[FAMILY NAME] Estate — Heirs Who Must Deed Interest</text>
+        <text x="550" y="430" text-anchor="middle" font-size="12" fill="#3b82f6">[LIST EACH BRANCH AND WHO MUST SIGN]</text>
+        <text x="550" y="455" text-anchor="middle" font-size="11" fill="#1e40af" font-style="italic">[Any important notes about the title gap this family connects to]</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ==================== FAMILY TREE 2 ==================== -->
+  <div id="family-tree-2" class="tab-content">
+    <div class="card">
+      <h3><span class="fill">[FAMILY 2 NAME]</span> Family — Estate of <span class="fill">[DECEDENT NAME (d. DATE)]</span></h3>
+      <p style="font-size:13px; color:#64748b; margin-bottom:8px;"><span class="fill">[Case No., Court, County. Describe probate status, any will contest, settlement agreement, administrator appointed, how many children.]</span></p>
+    </div>
+
+    <div class="svg-tree-wrap">
+      <svg width="980" height="400" viewBox="0 0 980 400" xmlns="http://www.w3.org/2000/svg">
+        <!-- Parents -->
+        <rect x="270" y="20" width="190" height="68" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <text x="365" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">[PARENT 1 NAME]</text>
+        <text x="365" y="56" text-anchor="middle" font-size="10" fill="#94a3b8">d. [DATE]</text>
+        <text x="365" y="68" text-anchor="middle" font-size="9" fill="#94a3b8">[WILL / PROBATE STATUS]</text>
+
+        <line x1="460" y1="54" x2="490" y2="54" stroke="#e11d48" stroke-width="2"/>
+        <text x="475" y="48" text-anchor="middle" font-size="11" fill="#e11d48">m.</text>
+
+        <rect x="490" y="20" width="190" height="68" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <text x="585" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">[PARENT 2 NAME]</text>
+        <text x="585" y="56" text-anchor="middle" font-size="10" fill="#94a3b8">[MAIDEN NAME / RELATION]</text>
+        <text x="585" y="68" text-anchor="middle" font-size="9" fill="#94a3b8">[CONNECTION TO TITLE CHAIN]</text>
+
+        <line x1="475" y1="88" x2="475" y2="120" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="120" y1="120" x2="845" y2="120" stroke="#94a3b8" stroke-width="2"/>
+
+        <line x1="120" y1="120" x2="120" y2="150" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="360" y1="120" x2="360" y2="150" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="600" y1="120" x2="600" y2="150" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="845" y1="120" x2="845" y2="150" stroke="#94a3b8" stroke-width="2"/>
+
+        <!-- Child 1 -->
+        <rect x="25" y="150" width="190" height="88" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="120" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">[CHILD 1 NAME]</text>
+        <text x="120" y="186" text-anchor="middle" font-size="10" fill="#64748b">[RELATION]</text>
+        <text x="120" y="200" text-anchor="middle" font-size="9" fill="#64748b">[NOTES]</text>
+        <rect x="50" y="210" width="140" height="18" rx="9" fill="#f1f5f9"/>
+        <text x="120" y="223" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">[INTEREST / STATUS]</text>
+
+        <!-- Child 2 (Seller) -->
+        <rect x="265" y="150" width="190" height="88" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="3"/>
+        <text x="360" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">[CHILD 2 / SELLER]</text>
+        <text x="360" y="186" text-anchor="middle" font-size="10" fill="#64748b">[RELATION]</text>
+        <text x="360" y="200" text-anchor="middle" font-size="9" fill="#64748b">[ROLE — e.g. Administrator]</text>
+        <rect x="295" y="210" width="130" height="18" rx="9" fill="#fef3c7"/>
+        <text x="360" y="223" text-anchor="middle" font-size="10" font-weight="700" fill="#d97706">SELLER — [%]</text>
+
+        <!-- Child 3 (Seller) -->
+        <rect x="505" y="150" width="190" height="88" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="3"/>
+        <text x="600" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">[CHILD 3 / SELLER]</text>
+        <text x="600" y="186" text-anchor="middle" font-size="10" fill="#64748b">[RELATION]</text>
+        <text x="600" y="200" text-anchor="middle" font-size="9" fill="#64748b">[NOTES]</text>
+        <rect x="535" y="210" width="130" height="18" rx="9" fill="#fef3c7"/>
+        <text x="600" y="223" text-anchor="middle" font-size="10" font-weight="700" fill="#d97706">SELLER — [%]</text>
+
+        <!-- Child 4 -->
+        <rect x="750" y="150" width="190" height="88" rx="8" fill="#fff" stroke="#3b82f6" stroke-width="2"/>
+        <text x="845" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">[CHILD 4 NAME]</text>
+        <text x="845" y="186" text-anchor="middle" font-size="10" fill="#64748b">[RELATION]</text>
+        <text x="845" y="200" text-anchor="middle" font-size="9" fill="#64748b">[NOTES]</text>
+        <rect x="785" y="210" width="120" height="18" rx="9" fill="#dbeafe"/>
+        <text x="845" y="223" text-anchor="middle" font-size="10" font-weight="700" fill="#2563eb">[%] INTEREST</text>
+
+        <!-- Settlement / Probate Box -->
+        <rect x="60" y="280" width="860" height="55" rx="10" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+        <text x="490" y="303" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">[SETTLEMENT / PROBATE DESCRIPTION] — Case No. [#]</text>
+        <text x="490" y="322" text-anchor="middle" font-size="12" fill="#a16207">[Property distribution summary]</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ==================== TITLE CHAIN ==================== -->
+  <div id="title-chain" class="tab-content">
+    <div class="card">
+      <h3>Title Chain of Events</h3>
+
+      <div class="chain-step">
+        <div class="chain-icon deed">&#128196;</div>
+        <div class="chain-year"><span class="fill">[DATE]</span></div>
+        <div class="chain-detail">
+          <div class="event"><span class="fill">[INSTRUMENT TYPE]</span> — <span class="fill">[GRANTOR]</span> &rarr; <span class="fill">[GRANTEE]</span></div>
+          <div class="desc"><span class="fill">[Description — consideration, terms, property description]</span></div>
+          <div class="ref"><span class="fill">[Instrument #, Volume/Page, Filed date, County]</span></div>
+          <a class="doc-link" href="#" target="_blank">View Document</a>
+        </div>
+      </div>
+
+      <div class="chain-step">
+        <div class="chain-icon trust">&#128196;</div>
+        <div class="chain-year"><span class="fill">[DATE]</span></div>
+        <div class="chain-detail">
+          <div class="event"><span class="fill">[INSTRUMENT TYPE]</span> — <span class="fill">[PARTIES]</span></div>
+          <div class="desc"><span class="fill">[Description]</span></div>
+          <div class="ref"><span class="fill">[Recording info]</span></div>
+          <a class="doc-link" href="#" target="_blank">View Document</a>
+        </div>
+      </div>
+
+      <div class="chain-step">
+        <div class="chain-icon gap">&#10071;</div>
+        <div class="chain-year">TITLE ISSUE</div>
+        <div class="chain-detail">
+          <div class="event" style="color:#dc2626;"><span class="fill">[DESCRIBE THE GAP OR ISSUE]</span></div>
+          <div class="desc"><span class="fill">[Explanation — what the title company flagged, what evidence is needed]</span></div>
+        </div>
+      </div>
+
+      <div class="chain-step">
+        <div class="chain-icon probate">&#9878;&#65039;</div>
+        <div class="chain-year"><span class="fill">[DATE]</span></div>
+        <div class="chain-detail">
+          <div class="event"><span class="fill">[PROBATE EVENT — death, will filed, settlement, etc.]</span></div>
+          <div class="desc"><span class="fill">[Details]</span></div>
+          <div class="ref"><span class="fill">[Case No., Court, County]</span></div>
+        </div>
+      </div>
+
+      <div class="chain-step">
+        <div class="chain-icon settlement">&#9989;</div>
+        <div class="chain-year"><span class="fill">[DATE]</span></div>
+        <div class="chain-detail">
+          <div class="event"><span class="fill">[TITLE COMMITMENT OR CURRENT STATUS]</span></div>
+          <div class="desc"><span class="fill">[Details]</span></div>
+          <a class="doc-link" href="#" target="_blank">View Document</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Parallel Chains — Visual (if applicable)</h3>
+      <div class="svg-tree-wrap">
+        <svg width="860" height="300" viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg">
+          <!-- Chain 1 -->
+          <rect x="20" y="20" width="380" height="260" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+          <text x="210" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">CHAIN 1: [FAMILY/ENTITY NAME]</text>
+          <rect x="60" y="70" width="300" height="36" rx="6" fill="#fff" stroke="#93c5fd"/>
+          <text x="210" y="93" text-anchor="middle" font-size="11" fill="#1e3a5f">[ORIGINAL OWNER / KEY INSTRUMENT]</text>
+          <line x1="210" y1="106" x2="210" y2="130" stroke="#93c5fd" stroke-width="1.5"/>
+          <rect x="60" y="130" width="300" height="36" rx="6" fill="#fff" stroke="#93c5fd"/>
+          <text x="210" y="153" text-anchor="middle" font-size="11" fill="#1e3a5f">[NEXT STEP IN CHAIN]</text>
+          <line x1="210" y1="166" x2="210" y2="190" stroke="#93c5fd" stroke-width="1.5"/>
+          <rect x="60" y="190" width="300" height="36" rx="6" fill="#fff" stroke="#93c5fd"/>
+          <text x="210" y="213" text-anchor="middle" font-size="11" fill="#1e3a5f">[CURRENT HOLDERS / SELLERS]</text>
+          <rect x="60" y="240" width="300" height="28" rx="6" fill="#fef3c7" stroke="#fde68a"/>
+          <text x="210" y="259" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">NEED: [WHAT'S REQUIRED]</text>
+
+          <!-- Chain 2 -->
+          <rect x="460" y="20" width="380" height="260" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+          <text x="650" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">CHAIN 2: [FAMILY/ENTITY NAME]</text>
+          <rect x="500" y="70" width="300" height="36" rx="6" fill="#fff" stroke="#fca5a5"/>
+          <text x="650" y="93" text-anchor="middle" font-size="11" fill="#7f1d1d">[KEY INSTRUMENT / ENTITY]</text>
+          <line x1="650" y1="106" x2="650" y2="130" stroke="#fca5a5" stroke-width="1.5"/>
+          <rect x="500" y="130" width="300" height="36" rx="6" fill="#fff" stroke="#fca5a5"/>
+          <text x="650" y="153" text-anchor="middle" font-size="11" fill="#7f1d1d">[NEXT STEP IN CHAIN]</text>
+          <line x1="650" y1="166" x2="650" y2="190" stroke="#fca5a5" stroke-width="1.5"/>
+          <rect x="500" y="190" width="300" height="36" rx="6" fill="#fff" stroke="#fca5a5"/>
+          <text x="650" y="213" text-anchor="middle" font-size="11" fill="#7f1d1d">[CURRENT HOLDERS / HEIRS]</text>
+          <rect x="500" y="240" width="300" height="28" rx="6" fill="#fef3c7" stroke="#fde68a"/>
+          <text x="650" y="259" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">NEED: [WHAT'S REQUIRED]</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DOCUMENTS ==================== -->
+  <div id="documents" class="tab-content">
+    <div class="card">
+      <h3>Recorded Instruments & Court Filings</h3>
+      <p style="margin-bottom:16px; font-size:13px; color:#64748b;">All source documents are available in the <a href="#" target="_blank" style="color:#1e3a5f; font-weight:600;"><span class="fill">[GOOGLE DRIVE FOLDER LINK]</span></a>. Click "View Document" on any item to open it directly.</p>
+
+      <div class="doc-ref">
+        <div class="doc-label">1. <span class="fill">[INSTRUMENT TYPE (YEAR)]</span> — <span class="fill">[GRANTOR to GRANTEE]</span></div>
+        <div class="doc-info">
+          <span class="fill">[Instrument # | Filed date | Volume/Page]</span><br>
+          <span class="fill">[Grantor/Grantee details, consideration, key terms]</span>
+        </div>
+        <a class="doc-link" href="#" target="_blank">View Document</a>
+      </div>
+
+      <div class="doc-ref">
+        <div class="doc-label">2. <span class="fill">[INSTRUMENT TYPE (YEAR)]</span> — <span class="fill">[PARTIES]</span></div>
+        <div class="doc-info">
+          <span class="fill">[Recording info and key details]</span>
+        </div>
+        <a class="doc-link" href="#" target="_blank">View Document</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Missing Instruments</h3>
+      <div class="doc-ref" style="border-color: #f59e0b; background: #fffbeb;">
+        <div class="doc-label" style="color: #92400e;">A. <span class="fill">[MISSING ITEM DESCRIPTION]</span></div>
+        <div class="doc-info"><span class="fill">[Why it matters, what it would prove, where to find it]</span></div>
+      </div>
+      <div class="doc-ref" style="border-color: #fca5a5; background: #fef2f2;">
+        <div class="doc-label" style="color: #dc2626;">B. <span class="fill">[MISSING ITEM DESCRIPTION]</span></div>
+        <div class="doc-info"><span class="fill">[Details]</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ACTION ITEMS ==================== -->
+  <div id="actions" class="tab-content">
+    <div class="card">
+      <h3>Curative Action Items</h3>
+
+      <div class="action-item critical">
+        <div class="action-num">1</div>
+        <div class="action-detail">
+          <h4><span class="fill">[ACTION ITEM #1 — highest priority curative step]</span></h4>
+          <p><span class="fill">[What needs to happen, who's involved, what documents are needed]</span></p>
+        </div>
+      </div>
+
+      <div class="action-item critical">
+        <div class="action-num">2</div>
+        <div class="action-detail">
+          <h4><span class="fill">[ACTION ITEM #2]</span></h4>
+          <p><span class="fill">[Details]</span></p>
+        </div>
+      </div>
+
+      <div class="action-item">
+        <div class="action-num">3</div>
+        <div class="action-detail">
+          <h4><span class="fill">[ACTION ITEM #3]</span></h4>
+          <p><span class="fill">[Details]</span></p>
+        </div>
+      </div>
+
+      <div class="action-item">
+        <div class="action-num">4</div>
+        <div class="action-detail">
+          <h4><span class="fill">[ACTION ITEM #4]</span></h4>
+          <p><span class="fill">[Details]</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Deed Strategy Summary</h3>
+      <table>
+        <thead>
+          <tr><th>Chain</th><th>From</th><th>To</th><th>Instrument</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="fill">[CHAIN 1 NAME]</span></td>
+            <td><span class="fill">[WHO SIGNS]</span></td>
+            <td><span class="fill">[YOUR ENTITY NAME]</span></td>
+            <td><span class="fill">[DEED TYPE + ANY CURATIVE DOCS]</span></td>
+            <td style="color:#d97706; font-weight:600;"><span class="fill">[STATUS]</span></td>
+          </tr>
+          <tr>
+            <td><span class="fill">[CHAIN 2 NAME]</span></td>
+            <td><span class="fill">[WHO SIGNS]</span></td>
+            <td><span class="fill">[YOUR ENTITY NAME]</span></td>
+            <td><span class="fill">[DEED TYPE]</span></td>
+            <td style="color:#d97706; font-weight:600;"><span class="fill">[STATUS]</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Key Contacts</h3>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Role</th><th>Contact Info</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="fill">[NAME]</span></td><td><span class="fill">[ROLE]</span></td><td><span class="fill">[PHONE/EMAIL]</span></td></tr>
+          <tr><td><span class="fill">[NAME]</span></td><td><span class="fill">[ROLE]</span></td><td><span class="fill">[PHONE/EMAIL]</span></td></tr>
+          <tr><td><span class="fill">[NAME]</span></td><td><span class="fill">[ROLE]</span></td><td><span class="fill">[PHONE/EMAIL]</span></td></tr>
+          <tr><td><span class="fill">[NAME]</span></td><td><span class="fill">[ROLE]</span></td><td><span class="fill">[PHONE/EMAIL]</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function openTab(evt, tabId) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  evt.currentTarget.classList.add('active');
+}
+</script>
+
+</body>
+</html>
